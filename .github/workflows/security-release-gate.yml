@@ -19,9 +19,9 @@ jobs:
     timeout-minutes: 75
     env:
       DAPPER_IMAGE: pasturestack/container-cron-dapper:${{ github.sha }}
-      RUNTIME_IMAGE: pasturestack/container-cron:v0.6.2
-      TRIVY_IMAGE: aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969
-      VERSION_OVERRIDE: v0.6.2
+      RUNTIME_IMAGE: pasturestack/container-cron:v0.6.3
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+      VERSION_OVERRIDE: v0.6.3
 
     steps:
       - name: Check out candidate
@@ -69,11 +69,11 @@ jobs:
             --env ARCH=amd64 \
             --env "VERSION_OVERRIDE=$VERSION_OVERRIDE" \
             --env "IMAGE_NAME=pasturestack/container-cron" \
-            --env TAG=v0.6.2 \
+            --env TAG=v0.6.3 \
             "$DAPPER_IMAGE" ci
           test -x bin/container-cron
           test -L bin/container-crontab
-          bin/container-cron --version | grep -F 'v0.6.2' >/dev/null
+          bin/container-cron --version | grep -F 'v0.6.3' >/dev/null
           test "$(cat dist/images)" = "$RUNTIME_IMAGE"
           docker image inspect "$RUNTIME_IMAGE" >/dev/null
 
@@ -81,8 +81,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION_OVERRIDE=v0.6.2 \
-            TAG=v0.6.2 \
+          VERSION_OVERRIDE=v0.6.3 \
+            TAG=v0.6.3 \
             IMAGE_NAME=pasturestack/container-cron \
             ./scripts/smoke
 
@@ -106,7 +106,7 @@ jobs:
             'docker --version; go version -m /usr/bin/docker' \
             > evidence/docker-cli-version.txt
           grep -F $'build\tCGO_ENABLED=0' evidence/product-go-version.txt >/dev/null
-          grep -F 'Docker version 29.9.2' evidence/docker-cli-version.txt >/dev/null
+          grep -F 'Docker version 29.10.1' evidence/docker-cli-version.txt >/dev/null
           docker run --rm --entrypoint sh "$DAPPER_IMAGE" -lc \
             'test ! -e /usr/libexec/docker/cli-plugins/docker-buildx'
           docker run --rm --entrypoint go "$DAPPER_IMAGE" \
@@ -423,7 +423,7 @@ jobs:
       packages: write
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: v0.6.2
+      RELEASE_TAG: v0.6.3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -442,7 +442,7 @@ jobs:
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           : > dist/security-runtime/registry-images.jsonl
-          local_image='pasturestack/container-cron:v0.6.2'
+          local_image='pasturestack/container-cron:v0.6.3'
           remote_image="ghcr.io/pasturestack/container-cron:$RELEASE_TAG"
           if docker manifest inspect "$remote_image" >/dev/null 2>"$RUNNER_TEMP/manifest-error"; then
             echo "Refusing to replace an existing immutable image tag: $remote_image" >&2; exit 1

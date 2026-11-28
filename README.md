@@ -1,8 +1,8 @@
 # PastureStack Container Cron
 
-Linux runtime **`v0.6.2`** consumes verified Ubuntu security backports without adding packages or changing the existing coreutils provider.
+Linux runtime **`v0.6.3`** consumes verified Ubuntu security backports without adding packages or changing the existing coreutils provider.
 
-The runtime recipe applies the qualified Ubuntu 26.04 backport bundle only to already-installed packages and preserves the selected coreutils provider. The published `v0.6.2` image passed the immutable bundle and final-image checks; see the [release evidence](https://github.com/PastureStack/container-cron/actions/runs/40144617903). Bundle manifests, qualification, exact-version OpenVEX, source inputs and install/verify receipts are retained under `/usr/share/pasturestack/security/ubuntu-backports/`; raw scan evidence and the existing full-severity release policy remain required.
+The runtime recipe applies the qualified Ubuntu 26.04 backport bundle only to already-installed packages and preserves the selected coreutils provider. The published `v0.6.3` image passed the immutable bundle and final-image checks; see the [release evidence](https://github.com/PastureStack/container-cron/actions/runs/40144617903). Bundle manifests, qualification, exact-version OpenVEX, source inputs and install/verify receipts are retained under `/usr/share/pasturestack/security/ubuntu-backports/`; raw scan evidence and the existing full-severity release policy remain required.
 
 Container Cron watches Docker events and runs `start`, `stop`, or `restart`
 actions according to cron expressions stored in container labels.
@@ -25,7 +25,7 @@ legacy `bin/container-crontab` executable alias for staged upgrades.
 Run the isolated container lifecycle test after packaging:
 
 ```sh
-VERSION_OVERRIDE=v0.6.2 TAG=v0.6.2 make smoke
+VERSION_OVERRIDE=v0.6.3 TAG=v0.6.3 make smoke
 ```
 
 The smoke test creates only uniquely named disposable containers and verifies
@@ -33,7 +33,7 @@ that scheduled `start` and `stop` actions both reach the Docker daemon.
 
 ## Run
 
-The runtime image is `ghcr.io/pasturestack/container-cron:v0.6.2`.
+The runtime image is `ghcr.io/pasturestack/container-cron:v0.6.3`.
 
 Standard Docker mode:
 
@@ -98,7 +98,7 @@ This repository retains its existing Apache License 2.0 terms. See [LICENSE](LIC
 
 ## October 2026 security maintenance
 
-Maintained Go builds select the patched Go 1.27.3 compiler without raising the existing Go language requirement. Ubuntu build/runtime stages apply the checksum-pinned `ca-certificates 20260816ubuntu0.26.04.1` security package after their frozen APT baseline; the final trust store and installed version are verified. Release artifacts must pass the repository's existing checks before publication.
+Maintained Go builds select the patched Go 1.27.4 compiler without raising the existing Go language requirement. Ubuntu build/runtime stages apply the checksum-pinned `ca-certificates 20260816ubuntu0.26.04.1` security package after their frozen APT baseline; the final trust store and installed version are verified. Release artifacts must pass the repository's existing checks before publication.
 
 ## Full-severity release policy
 
