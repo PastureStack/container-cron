@@ -64,6 +64,7 @@ RUN set -eux; \
         libc6-dev="${UBUNTU_APT_LIBC6_DEV_VERSION}" \
         linux-libc-dev="${UBUNTU_APT_LINUX_LIBC_DEV_VERSION}" \
         make="${UBUNTU_APT_MAKE_VERSION}" \
+        python3="${UBUNTU_APT_PYTHON3_VERSION}" \
         tar="${UBUNTU_APT_TAR_VERSION}"; \
     dpkg -i /opt/pasturestack-ca-certificates.deb && \
     update-ca-certificates --fresh && \
