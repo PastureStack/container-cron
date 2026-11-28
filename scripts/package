@@ -24,9 +24,10 @@ cp "${repo_root}/ORIGIN.md" "${build_context}/ORIGIN.md"
 cp "${repo_root}/COMPATIBILITY.md" "${build_context}/COMPATIBILITY.md"
 cp "${repo_root}/ubuntu-apt.lock" "${build_context}/ubuntu-apt.lock"
 cp "${repo_root}/ubuntu-security-packages.lock" "${build_context}/ubuntu-security-packages.lock"
+cp "${repo_root}/ubuntu-current-security.lock" "${build_context}/ubuntu-current-security.lock"
 cp "${repo_root}/scripts/install-ubuntu-security-updates" "${build_context}/install-ubuntu-security-updates"
-ca_certificates_url="https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.1_all.deb"
-ca_certificates_sha256="5b6326f1932cfd7be57130561dc78192f09ed9f58bfbe6606ed0c50510c3b6cd"
+ca_certificates_url="https://security.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2_all.deb"
+ca_certificates_sha256="a7e3bf769aec16ba21ca39cba180d6d311dafcbae68346a05f137c5cc26c9ca6"
 curl -fsSL --retry 5 --retry-all-errors \
     -o "${build_context}/ca-certificates.deb" "${ca_certificates_url}"
 echo "${ca_certificates_sha256}  ${build_context}/ca-certificates.deb" \
@@ -36,6 +37,10 @@ docker_build_network_arg=()
 if [ -n "${DOCKER_BUILD_NETWORK:-}" ]; then
     docker_build_network_arg=(--network="${DOCKER_BUILD_NETWORK}")
 fi
+DOCKER_BUILDKIT=1 docker build "${docker_build_network_arg[@]}" \
+    --build-arg VERSION="${TAG}" \
+    --build-arg REVISION="${REVISION}" \
+    --target qualified_backports -t "${IMAGE_NAME}:${TAG}-backports" "${build_context}"
 DOCKER_BUILDKIT=1 docker build "${docker_build_network_arg[@]}" \
     --build-arg VERSION="${TAG}" \
     --build-arg REVISION="${REVISION}" \

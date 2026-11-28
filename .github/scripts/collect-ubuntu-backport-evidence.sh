@@ -5,7 +5,7 @@ test "$#" -eq 3
 image=$1
 sbom=$2
 evidence=$3
-bundle_image='ghcr.io/pasturestack/ubuntu-security-backports:v0.1.0@sha256:2742a3d429e4e14bc587f6dedc51ded4246cf90bbaedcd86c67d0885e32a6f2a'
+bundle_image='ghcr.io/pasturestack/ubuntu-security-backports:v0.1.1@sha256:45d6b507b63a18459ae5cf76afd4d9731f8ef43b9c40e4c3dbb01899e1752b19'
 bundle_digest=${bundle_image##*@}
 [[ "$bundle_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
 test -s "$sbom"

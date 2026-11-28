@@ -16,12 +16,21 @@ NAME_FILE = 'module/github.com/docker/docker@v28.5.2+incompatible/pkg/namesgener
 NAME_SHA = 'cd2f9528ad47ae7519d78e6381e0b2313fa9b5ff541814e95e06ebb187aa9b64'
 PINS = {
     'schemaVersion': '1', 'upstreamVersion': 'v0.38.1',
-    'downstreamVersion': 'v0.38.1-pasturestack.1',
+    'downstreamVersion': 'v0.38.1-pasturestack.3',
     'sourceCommit': '0dbe87f36ed472fe36b6796c3f70b4210a731fc5',
     'sourceArchiveSha256': 'c5c810b083ed3725f7d4299ba01505b5891d164cf81c3398ea4c3b27a3b71149',
     'originalGoModSha256': 'a93029abb94e88ddaa532ddeaab4802259a1025408f1eac417a9886e140067ef',
-    'updatedGoModSha256': '230c98fa66a534b3a4d2dcdb0507e871658deff3c80058b01d85d7a18ce656b9',
-    'goVersion': 'go1.27.3', 'goos': 'linux',
+    'updatedGoModSha256': '10602aaf3e9fd22b736bf8677deed3de35ddd5b3900a2a72fcc73f2037b3667f',
+    'goVersion': 'go1.27.4', 'goos': 'linux',
+}
+OTEL_TRANSITIONS = {
+    'go.opentelemetry.io/otel': ('v1.46.0', 'v1.47.0'),
+    'go.opentelemetry.io/otel/log': (None, 'v1.47.0'),
+    'go.opentelemetry.io/otel/metric': ('v1.46.0', 'v1.47.0'),
+    'go.opentelemetry.io/otel/metric/x': ('v0.68.0', 'v0.69.0'),
+    'go.opentelemetry.io/otel/sdk': ('v1.46.0', 'v1.47.0'),
+    'go.opentelemetry.io/otel/sdk/metric': ('v1.46.0', 'v1.47.0'),
+    'go.opentelemetry.io/otel/trace': ('v1.46.0', 'v1.47.0'),
 }
 IDS = {'GO-2026-5617', 'GO-2026-5746', 'GO-2026-6253', 'GO-2026-6611'}
 OSV_PINS = {
@@ -107,14 +116,16 @@ def source_check(data):
     require({k: v for k, v in source_files.items() if k[0] == NAMES} == {(NAMES, NAME_FILE): NAME_SHA},
             'Namesgenerator source bytes do not match the official module')
     before, after = data['modulesBefore'].splitlines(), data['modulesAfter'].splitlines()
-    changed = ('golang.org/x/net ', 'github.com/moby/go-archive ')
+    transitions = {'github.com/containerd/containerd/v2': ('v2.4.1', 'v2.4.2'), 'github.com/klauspost/compress': ('v1.20.1', 'v1.20.2'), 'github.com/moby/go-archive': ('v0.2.0', 'v0.3.0'), 'go.opentelemetry.io/otel': ('v1.46.0', 'v1.47.0'), 'go.opentelemetry.io/otel/log': (None, 'v1.47.0'), 'go.opentelemetry.io/otel/metric': ('v1.46.0', 'v1.47.0'), 'go.opentelemetry.io/otel/metric/x': ('v0.68.0', 'v0.69.0'), 'go.opentelemetry.io/otel/sdk': ('v1.46.0', 'v1.47.0'), 'go.opentelemetry.io/otel/sdk/metric': ('v1.46.0', 'v1.47.0'), 'go.opentelemetry.io/otel/trace': ('v1.46.0', 'v1.47.0'), 'golang.org/x/crypto': ('v0.57.0', 'v0.59.0'), 'golang.org/x/mod': ('v0.41.0', 'v0.42.0'), 'golang.org/x/net': ('v0.59.0', 'v0.63.0'), 'golang.org/x/sync': ('v0.23.0', 'v0.25.0'), 'golang.org/x/sys': ('v0.48.0', 'v0.50.0'), 'golang.org/x/telemetry': ('v0.0.0-20260811182544-a038080d80e5', 'v0.0.0-20261009151841-97e8ea77aa2a'), 'golang.org/x/term': ('v0.46.0', 'v0.48.0'), 'golang.org/x/text': ('v0.42.0', 'v0.44.0'), 'golang.org/x/tools': ('v0.49.0', 'v0.52.0')}
+    changed = tuple(name + ' ' for name in transitions)
     require([s for s in before if not s.startswith(changed)] == [s for s in after if not s.startswith(changed)],
             'Unrelated module version changed')
-    for module, old, new in [('golang.org/x/net', 'v0.59.0', 'v0.60.0'), ('github.com/moby/go-archive', 'v0.2.0', 'v0.3.0')]:
-        require([s for s in before if s.startswith(module + ' ')] == [module + ' ' + old]
+    for module, (old, new) in transitions.items():
+        expected_before = [] if old is None else [module + ' ' + old]
+        require([s for s in before if s.startswith(module + ' ')] == expected_before
                 and [s for s in after if s.startswith(module + ' ')] == [module + ' ' + new], 'Wrong fixed module version')
     info = data['buildInfo'].splitlines()
-    require(info and info[0].endswith(': go1.27.3'), 'Actual binary has a different compiler')
+    require(info and info[0].endswith(': go1.27.4'), 'Actual binary has a different compiler')
     deps = {}
     settings = {}
     for line in info[1:]:
@@ -126,8 +137,13 @@ def source_check(data):
             require(key not in settings, 'Duplicate binary setting'); settings[key] = value
     require(all(settings.get(k) == v for k, v in {'GOOS': 'linux', 'GOARCH': binding['goarch'], 'CGO_ENABLED': '0'}.items()),
             'Actual binary platform differs from source check')
-    require(all(deps.get(k) == v for k, v in {'golang.org/x/net': 'v0.60.0', 'github.com/moby/go-archive': 'v0.3.0',
-                                            'github.com/docker/docker': 'v28.5.2+incompatible'}.items()), 'Actual binary module identity changed')
+    require(all(deps.get(k) == v for k, v in {'golang.org/x/net': 'v0.63.0', 'github.com/moby/go-archive': 'v0.3.0',
+                                            'github.com/docker/docker': 'v28.5.2+incompatible',
+                                            'golang.org/x/crypto': 'v0.59.0', 'golang.org/x/sys': 'v0.50.0',
+                                            'golang.org/x/term': 'v0.48.0', 'golang.org/x/text': 'v0.44.0', 'github.com/klauspost/compress': 'v1.20.2', 'github.com/containerd/containerd/v2': 'v2.4.2'}.items()), 'Actual binary module identity changed')
+    require(all(deps.get(module) == OTEL_TRANSITIONS[module][1] for module in
+                ('go.opentelemetry.io/otel', 'go.opentelemetry.io/otel/sdk', 'go.opentelemetry.io/otel/trace')),
+            'Actual binary OpenTelemetry module identity changed')
     require(f"github.com/docker/buildx {PINS['downstreamVersion']} {PINS['sourceCommit']}" in data['version'], 'Wrong downstream tool identity')
     require(set(data['osvInputs']) == IDS and all(sha(data['osvInputs'][k]) == v for k, v in OSV_PINS.items()),
             'Canonical four vulnerability input bytes do not match their official pins')
@@ -137,7 +153,7 @@ def source_check(data):
             and configs[0]['scanner_version'] == 'v1.9.0' and configs[0]['scan_mode'] == 'source'
             and configs[0]['scan_level'] == 'package', 'Native package source check missing or replaced by stripped-binary fallback')
     sboms = [x['SBOM'] for x in checks if 'SBOM' in x]
-    require(len(sboms) == 1 and sboms[0]['go_version'] == 'go1.27.3' and sboms[0]['roots'] == [MAIN],
+    require(len(sboms) == 1 and sboms[0]['go_version'] == 'go1.27.4' and sboms[0]['roots'] == [MAIN],
             'Native source check did not inspect this Buildx program')
     scanned = unique_pairs((m['path'], m.get('version', '')) for m in sboms[0]['modules'])
     require(all(scanned.get(k) == v for k, v in deps.items()), 'Source check module versions differ from the binary')
