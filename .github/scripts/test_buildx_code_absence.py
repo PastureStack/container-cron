@@ -14,9 +14,12 @@ def finding(cve, purl=guard.PURL):
 
 def fixture():
     binding = dict(guard.PINS, goarch='amd64', binarySha256='a' * 64)
-    modules = {'github.com/docker/docker': 'v28.5.2+incompatible',
-               'github.com/moby/go-archive': 'v0.3.0', 'golang.org/x/net': 'v0.60.0'}
-    before = dict(modules, **{'github.com/moby/go-archive': 'v0.2.0', 'golang.org/x/net': 'v0.59.0'})
+    # Independent native module observations from Go 1.27.4; keep the expected
+    # data literal so changing production transition rules cannot update it.
+    modules = {'github.com/docker/docker': 'v28.5.2+incompatible', 'github.com/containerd/containerd/v2': 'v2.4.2', 'github.com/klauspost/compress': 'v1.20.2', 'github.com/moby/go-archive': 'v0.3.0', 'golang.org/x/crypto': 'v0.59.0', 'golang.org/x/mod': 'v0.42.0', 'golang.org/x/net': 'v0.63.0', 'golang.org/x/sync': 'v0.25.0', 'golang.org/x/sys': 'v0.50.0', 'golang.org/x/telemetry': 'v0.0.0-20261009151841-97e8ea77aa2a', 'golang.org/x/term': 'v0.48.0', 'golang.org/x/text': 'v0.44.0', 'golang.org/x/tools': 'v0.52.0'}
+    before = {'github.com/docker/docker': 'v28.5.2+incompatible', 'github.com/containerd/containerd/v2': 'v2.4.1', 'github.com/klauspost/compress': 'v1.20.1', 'github.com/moby/go-archive': 'v0.2.0', 'golang.org/x/crypto': 'v0.57.0', 'golang.org/x/mod': 'v0.41.0', 'golang.org/x/net': 'v0.59.0', 'golang.org/x/sync': 'v0.23.0', 'golang.org/x/sys': 'v0.48.0', 'golang.org/x/telemetry': 'v0.0.0-20260811182544-a038080d80e5', 'golang.org/x/term': 'v0.46.0', 'golang.org/x/text': 'v0.42.0', 'golang.org/x/tools': 'v0.49.0'}
+    modules.update({name: new for name, (_, new) in guard.OTEL_TRANSITIONS.items()})
+    before.update({name: old for name, (old, _) in guard.OTEL_TRANSITIONS.items() if old is not None})
     checks = [{'config': {'scanner_name': 'govulncheck', 'scanner_version': 'v1.9.0',
                           'scan_mode': 'source', 'scan_level': 'package'}},
               {'SBOM': {'go_version': 'go1.27.4', 'roots': [guard.MAIN],
@@ -71,7 +74,7 @@ class BuildxEvidenceTests(unittest.TestCase):
                            ('binding', guard.PINS['sourceArchiveSha256']),
                            ('binding', guard.PINS['updatedGoModSha256']),
                            ('binarySha256', 'a' * 64), ('buildInfo', 'go1.27.4'),
-                           ('buildInfo', 'GOARCH=amd64'), ('buildInfo', 'v0.60.0')]:
+                           ('buildInfo', 'GOARCH=amd64'), ('buildInfo', 'v0.63.0')]:
             with self.subTest(field=field, old=old):
                 data = fixture(); data[field] = data[field].replace(old, 'wrong', 1)
                 with self.assertRaises(ValueError):
