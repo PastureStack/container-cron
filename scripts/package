@@ -40,6 +40,10 @@ fi
 DOCKER_BUILDKIT=1 docker build "${docker_build_network_arg[@]}" \
     --build-arg VERSION="${TAG}" \
     --build-arg REVISION="${REVISION}" \
+    --target qualified_backports -t "${IMAGE_NAME}:${TAG}-backports" "${build_context}"
+DOCKER_BUILDKIT=1 docker build "${docker_build_network_arg[@]}" \
+    --build-arg VERSION="${TAG}" \
+    --build-arg REVISION="${REVISION}" \
     -t "${IMAGE_NAME}:${TAG}" "${build_context}"
 
 mkdir -p "${repo_root}/dist"

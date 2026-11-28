@@ -171,9 +171,12 @@ jobs:
             -v "$trivy_cache:/root/.cache/trivy" \
             "$TRIVY_IMAGE" image --skip-db-update --offline-scan --format cyclonedx \
             --output /work/evidence/runtime.cdx.json "$RUNTIME_IMAGE"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/work" -v "$trivy_cache:/root/.cache/trivy" "$TRIVY_IMAGE" image --skip-db-update --offline-scan --format cyclonedx --output /work/evidence/backport-stage.cdx.json "$RUNTIME_IMAGE-backports"
+          python3 -B .github/scripts/test-official-runtime-packages.py
+          python3 .github/scripts/verify-official-runtime-packages.py evidence/backport-stage.cdx.json evidence/runtime.cdx.json ubuntu-current-security.lock > evidence/official-runtime-transition.json
           backports="$RUNNER_TEMP/container-cron-ubuntu-backports"
           bash .github/scripts/collect-ubuntu-backport-evidence.sh \
-            "$RUNTIME_IMAGE" "evidence/runtime.cdx.json" "$backports" \
+            "$RUNTIME_IMAGE" "evidence/backport-stage.cdx.json" "$backports" \
             > "evidence/ubuntu-backports-verification.json"
           tar -C "$backports" -czf "evidence/ubuntu-backports.tar.gz" .
           docker run --rm -v "$backports:/backports:ro" \

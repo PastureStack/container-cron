@@ -11,7 +11,7 @@ ADD --checksum=sha256:94e5d41303265b66af0f8c70ade18bfb77260ad286edee6c8045faddef
 
 FROM ${UBUNTU_SECURITY_BACKPORTS_IMAGE} AS ubuntu_security_backports
 
-FROM ubuntu:26.04@sha256:2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b
+FROM ubuntu:26.04@sha256:2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b AS qualified_backports
 RUN --mount=from=official_apt_security,source=/official,target=/tmp/pasturestack-official-apt,ro \
     set -eux; \
     dpkg -i /tmp/pasturestack-official-apt/libapt-pkg7.0.deb /tmp/pasturestack-official-apt/apt.deb; \
@@ -54,7 +54,6 @@ RUN set -eux; \
     test ! -e /usr/share/ca-certificates/mozilla/emSign_ECC_Root_CA_-_G3.crt && \
     rm -f /opt/pasturestack-ca-certificates.deb && \
     sh /usr/local/libexec/pasturestack/install-ubuntu-security-updates /licenses/ubuntu-security-packages.lock /etc/ssl/certs/ca-certificates.crt && \
-    UBUNTU_SECURITY_ARCHIVE=https://archive.ubuntu.com/ubuntu sh /usr/local/libexec/pasturestack/install-ubuntu-security-updates /licenses/ubuntu-current-security.lock /etc/ssl/certs/ca-certificates.crt && \
     { \
         printf 'snapshot\t%s\n' "${UBUNTU_APT_SNAPSHOT}"; \
         dpkg-query -W -f='${binary:Package}\t${Version}\n' | LC_ALL=C sort; \
@@ -91,5 +90,13 @@ LABEL org.opencontainers.image.title="PastureStack Container Cron" \
       org.opencontainers.image.source="https://github.com/PastureStack/container-cron" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
+
+FROM qualified_backports AS runtime
+RUN UBUNTU_SECURITY_ARCHIVE=https://archive.ubuntu.com/ubuntu \
+      sh /usr/local/libexec/pasturestack/install-ubuntu-security-updates \
+      /licenses/ubuntu-current-security.lock /etc/ssl/certs/ca-certificates.crt && \
+    test -z "$(dpkg --audit)" && \
+    dpkg-query -W -f='${binary:Package}\t${Version}\n' | LC_ALL=C sort > /usr/share/pasturestack/ubuntu-security-packages.tsv && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 
 CMD ["container-cron"]
