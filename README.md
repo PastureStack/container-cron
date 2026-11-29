@@ -2,7 +2,7 @@
 
 Linux runtime **`v0.6.3`** consumes verified Ubuntu security backports without adding packages or changing the existing coreutils provider.
 
-The runtime recipe applies the qualified Ubuntu 26.04 backport bundle only to already-installed packages and preserves the selected coreutils provider. The published `v0.6.3` image passed the immutable bundle and final-image checks; see the [release evidence](https://github.com/PastureStack/container-cron/actions/runs/40144617903). Bundle manifests, qualification, exact-version OpenVEX, source inputs and install/verify receipts are retained under `/usr/share/pasturestack/security/ubuntu-backports/`; raw scan evidence and the existing full-severity release policy remain required.
+The runtime recipe applies the qualified Ubuntu 26.04 backport bundle only to already-installed packages and preserves the selected coreutils provider. The published `v0.6.3` image passed the immutable bundle and final-image checks; see the [release evidence](https://github.com/PastureStack/container-cron/releases/tag/v0.6.3). Bundle manifests, qualification, exact-version OpenVEX, source inputs and install/verify receipts are retained under `/usr/share/pasturestack/security/ubuntu-backports/`; raw scan evidence and the existing full-severity release policy remain required.
 
 Container Cron watches Docker events and runs `start`, `stop`, or `restart`
 actions according to cron expressions stored in container labels.
@@ -96,9 +96,12 @@ exclusive authorship of the original work.
 
 This repository retains its existing Apache License 2.0 terms. See [LICENSE](LICENSE).
 
-## October 2026 security maintenance
+## Build security
 
-Maintained Go builds select the patched Go 1.27.4 compiler without raising the existing Go language requirement. Ubuntu build/runtime stages apply the checksum-pinned `ca-certificates 20260816ubuntu0.26.04.1` security package after their frozen APT baseline; the final trust store and installed version are verified. Release artifacts must pass the repository's existing checks before publication.
+Build and runtime versions are checksum-pinned in the build recipe. Release
+checks verify the actual executable dependencies, package inventory and SBOM;
+source declarations alone do not establish installed versions. Raw scan reports
+and the exact vendor-unfixed review ledger remain part of the release evidence.
 
 ## Full-severity release policy
 
